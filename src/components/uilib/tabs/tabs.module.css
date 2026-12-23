@@ -1,0 +1,89 @@
+.root, .root::before, .root::after, .root *, .root *::before, .root *::after { box-sizing: border-box; }
+/* The base, from the line above to the blank line: the resets and type a page usually supplies, so the component
+   looks the same in any app, with or without Tailwind. Every rule further down overrides these. */
+.root:where(h1, h2, h3, h4, h5, h6, p, ul, ol, figure, dl, dd, blockquote), .root :where(h1, h2, h3, h4, h5, h6, p, ul, ol, figure, dl, dd, blockquote) { margin: 0; }
+.root:where(ul, ol), .root :where(ul, ol) { padding: 0; list-style: none; }
+.root:where(button), .root :where(button) { font: inherit; color: inherit; }
+.root :where(img, svg, video, canvas) { display: block; max-width: 100%; }
+.root :where(a) { color: inherit; text-decoration: none; }
+.root { font-family: var(--ul-font); line-height: 1.4; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+.root { display: grid; gap: 16px; width: 100%; min-width: 0; color: var(--ul-fg); font-family: var(--ul-font); }
+
+.list {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  isolation: isolate;
+}
+.list::-webkit-scrollbar { display: none; }
+.underline .list { gap: 4px; box-shadow: inset 0 -1px 0 var(--ul-line); }
+.pill .list { justify-self: center; gap: 0; max-width: 100%; padding: 4px; border-radius: var(--ul-radius-pill); background: var(--ul-surface-2); box-shadow: 0 0 0 1px var(--ul-line); }
+
+/* The indicator reads the chosen tab's box from UI SDK. The first measurement places it without travel; later ones glide. */
+.mark {
+  position: absolute;
+  left: 0;
+  width: var(--active-tab-width, 0);
+  transform: translateX(var(--active-tab-left, 0));
+  z-index: -1;
+  pointer-events: none;
+  transition: transform var(--ul-dur-spring) var(--ul-spring-snappy), width var(--ul-dur-spring) var(--ul-spring-snappy);
+}
+.mark[data-activation-direction="none"] { transition: none; }
+.underline .mark { bottom: 0; height: 2px; border-radius: 2px 2px 0 0; background: var(--ul-accent); }
+.pill .mark { top: 4px; bottom: 4px; border-radius: var(--ul-radius-pill); background: var(--ul-raised); box-shadow: 0 0 0 1px var(--ul-line), var(--ul-shadow-1); }
+.tab {
+  flex: none;
+  height: var(--ul-h-md);
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--ul-radius-xs);
+  background: transparent;
+  color: var(--ul-fg-2);
+  font: inherit;
+  font-size: var(--ul-text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--ul-dur-fast) var(--ul-ease-out);
+}
+.pill .tab { height: calc(var(--ul-h-md) - 8px); padding: 0 16px; border-radius: var(--ul-radius-pill); }
+.pill .panels { justify-items: center; text-align: center; }
+.tab[data-selected] { color: var(--ul-fg); }
+.tab[data-disabled] { color: var(--ul-fg-3); opacity: .6; cursor: not-allowed; }
+/* The list scrolls, so the ring sits inside the tab where it cannot be clipped. */
+.tab:focus-visible { outline: 2px solid var(--ul-fg); outline-offset: -2px; }
+@media (hover: hover) and (pointer: fine) {
+  .tab:hover:not([data-disabled]) { color: var(--ul-fg); }
+}
+
+/* Both panels share one grid cell during the swap; the old one is lifted out of flow so the height follows the new one. */
+.panels { position: relative; display: grid; min-width: 0; }
+.panel { grid-area: 1 / 1; min-width: 0; border-radius: var(--ul-radius-xs); color: var(--ul-fg-2); font-size: var(--ul-text-sm); line-height: 1.55; }
+.panel:focus-visible { outline: 2px solid var(--ul-fg); outline-offset: 2px; }
+/* The new panel arrives out of a blur from the side you moved toward, as a tray's parts do. The old one fades the other way. */
+.panel { --ul-tabs-dir: 1; transition: transform var(--ul-dur-spring) var(--ul-spring-smooth), opacity var(--ul-dur-base) var(--ul-ease-out), filter var(--ul-dur-base) var(--ul-ease-out); }
+.panel[data-activation-direction="left"] { --ul-tabs-dir: -1; }
+.panel[data-starting-style] { opacity: 0; filter: blur(8px); transform: translateX(calc(var(--ul-tabs-dir) * 14px)); }
+/* The first panel is simply there: nothing has moved yet, so it has no side to arrive from. */
+.panel[data-starting-style][data-activation-direction="none"] { opacity: 1; filter: none; transform: none; }
+.panel[data-ending-style] {
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
+  opacity: 0;
+  filter: blur(4px);
+  transform: translateX(calc(var(--ul-tabs-dir) * -14px));
+  transition: transform var(--ul-dur-fast) var(--ul-ease-out), opacity var(--ul-dur-fast) var(--ul-ease-out), filter var(--ul-dur-fast) var(--ul-ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark, .tab { transition: none; }
+  /* The crossfade stays, the slide goes. */
+  .panel, .panel[data-ending-style] { transition: opacity var(--ul-dur-fast) var(--ul-ease-out); }
+  .panel[data-starting-style], .panel[data-ending-style] { filter: none; transform: none; }
+}

@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MarCoding — Personal Portfolio
 
-## Getting Started
+Next.js App Router, Tailwind CSS, PostgreSQL, dan Three.js. Lihat [desain teknis dan diagram](docs/desain-teknis.md) untuk keputusan implementasi berdasarkan SRS v1.0.
 
-First, run the development server:
+## Jalankan lokal
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. Jalankan PostgreSQL lokal dan buat database kosong, misalnya `portfolio`.
+2. Salin `.env.example` ke `.env.local`. Isi `DATABASE_URL`, ganti `UPLOAD_DIR` dengan direktori absolut persisten yang bisa ditulis pengguna aplikasi, dan isi `SESSION_SECRET` dengan `openssl rand -hex 32`.
+3. Terapkan skema: `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/schema.sql`. Ekspor `DATABASE_URL` di terminal terlebih dahulu atau berikan connection string langsung ke `psql`.
+4. `npm ci` lalu `npm run dev`. Buka [http://localhost:3000](http://localhost:3000).
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Galeri dan Journey menampilkan data asli yang dipublikasikan dari `/admin`; database dimulai kosong. Halaman publik dan viewer dapat dipratinjau tanpa kredensial pihak ketiga.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Hubungkan integrasi
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Gunakan `APP_URL` sebagai origin kanonis. Daftarkan callback berikut di aplikasi penyedia masing-masing:
 
-## Learn More
+| Aplikasi | Callback relatif terhadap `APP_URL` |
+| --- | --- |
+| GitHub OAuth App khusus Admin | `/api/auth/admin/github/callback` |
+| GitHub OAuth App khusus demo | `/api/auth/demo/github/callback` |
+| Google OAuth Web Client khusus demo | `/api/auth/demo/google/callback` |
 
-To learn more about Next.js, take a look at the following resources:
+Isi `ADMIN_GITHUB_ID` dengan nilai numerik `id` dari GitHub API. Masukkan client ID dan secret masing-masing aplikasi di `.env.local` atau environment VPS. Isi kedua key Midtrans dari **Sandbox**. Snap menampilkan metode yang aktif di pengaturan Sandbox.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Jalankan di VPS
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Terapkan `database/schema.sql`, jalankan `npm ci`, `npm run build`, lalu `npm run start` sebagai satu proses aplikasi. Pakai Node.js 22+ dan PostgreSQL 14+.
+- Pasang reverse proxy HTTPS, isi `APP_URL` dengan URL HTTPS, dan batasi akses langsung ke port Next.js. Set `TRUSTED_IP_HEADER`, misalnya `X-Real-IP`, lalu timpa header tersebut di proxy (`proxy_set_header X-Real-IP $remote_addr;` pada Nginx). Izinkan body hingga sedikit di atas 2 MiB; aplikasi memvalidasi file maksimum 2 MiB. Rate limit Sandbox: lima permintaan per menit per IP pada satu proses.
+- Simpan PostgreSQL dan `UPLOAD_DIR` di volume persisten terpisah dari build. Aplikasi mencatat file yang perlu dibersihkan di PostgreSQL dan mencoba ulang setiap menit jika penghapusan gagal. Jadwalkan backup PostgreSQL dan direktori gambar bersama, saat tidak ada penulisan admin, dan uji restore sebelum dipakai produksi.
 
-## Deploy on Vercel
+## Kredit
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Model [Free Medieval Helmet](https://sketchfab.com/3d-models/free-medieval-helmet-5c52e9c3fac34406a1d4e4493f3b0160) oleh Butanero, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), dikompresi ke Draco dan dirender dengan Three.js. Ilustrasi fallback dibuat dengan Gemini Nano Banana. Accordion, Tabs, dan Toast berasal dari [UI Library](https://uilibrary.dev/docs).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Home artwork
+
+- [Macintosh 128K](https://commons.wikimedia.org/wiki/File:Macintosh_128k_transparency.png), Grm wnr, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The original PNG is unchanged; the CSS-styled adaptation with a smile is also available under CC BY-SA 3.0.
+- Temporary Unsplash photographs: [desk](https://images.unsplash.com/photo-1498050108023-c5249f4df085), [arcade](https://images.unsplash.com/photo-1550745165-9bc0b252726f), [board](https://images.unsplash.com/photo-1518770660439-4636190af475). Home replaces the shortcut links with up to three published projects.
+
+- About paintings (public domain, Wikimedia Commons): [The Alchemist](https://commons.wikimedia.org/wiki/File:Joseph_Wright_of_Derby_The_Alchemist.jpg), [Philosopher in Meditation](https://commons.wikimedia.org/wiki/File:Rembrandt_-_The_Philosopher_in_Meditation.jpg), [The Accolade](https://commons.wikimedia.org/wiki/File:Accolade_by_Edmund_Blair_Leighton.jpg).
+- Footer ASCII: sampled from the hands in Michelangelo’s [The Creation of Adam](https://commons.wikimedia.org/wiki/File:Michelangelo_-_Creation_of_Adam_(cropped).jpg).
+- Knight: Kay Lousberg, [KayKit Adventurers](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0), CC0. Idle clip retained, Draco compressed.

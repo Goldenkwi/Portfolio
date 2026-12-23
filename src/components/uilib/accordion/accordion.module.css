@@ -1,0 +1,72 @@
+.root, .root::before, .root::after, .root *, .root *::before, .root *::after { box-sizing: border-box; }
+/* The base, from the line above to the blank line: the resets and type a page usually supplies, so the component
+   looks the same in any app, with or without Tailwind. Every rule further down overrides these. */
+.root:where(h1, h2, h3, h4, h5, h6, p, ul, ol, figure, dl, dd, blockquote), .root :where(h1, h2, h3, h4, h5, h6, p, ul, ol, figure, dl, dd, blockquote) { margin: 0; }
+.root:where(ul, ol), .root :where(ul, ol) { padding: 0; list-style: none; }
+.root:where(button), .root :where(button) { font: inherit; color: inherit; }
+.root :where(img, svg, video, canvas) { display: block; max-width: 100%; }
+.root :where(a) { color: inherit; text-decoration: none; }
+.root { font-family: var(--ul-font); line-height: 1.4; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+.root { width: 100%; color: var(--ul-fg); font-family: var(--ul-font); box-shadow: inset 0 1px 0 var(--ul-line), inset 0 -1px 0 var(--ul-line); }
+.item + .item { box-shadow: inset 0 1px 0 var(--ul-line); }
+.heading { margin: 0; font: inherit; }
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--ul-h-lg);
+  padding: 12px 4px;
+  border: 0;
+  border-radius: var(--ul-radius-xs);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--ul-text-sm);
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.header:focus-visible { outline: 2px solid var(--ul-fg); outline-offset: 2px; }
+/* An item that is off, and the open item of a single accordion that cannot collapse: neither has anything to do. */
+.header[data-disabled] { color: var(--ul-fg-3); cursor: not-allowed; }
+.header[aria-disabled="true"]:not([data-disabled]) { cursor: default; }
+.title { min-width: 0; overflow-wrap: anywhere; }
+
+.chevron {
+  flex: none;
+  color: var(--ul-fg-3);
+  transition: transform var(--ul-acc-dur) var(--ul-acc-ease), color var(--ul-dur-fast) var(--ul-ease-out);
+}
+.item[data-open] .chevron { transform: rotate(180deg); color: var(--ul-fg); }
+@media (hover: hover) and (pointer: fine) {
+  .header:hover:not([data-disabled], [aria-disabled="true"]) .chevron { color: var(--ul-fg); }
+}
+
+/* Opening and closing share one curve and one length, so when one item closes as another opens the two heights trade
+   at the same pace and the stack below does not jump. UI SDK keeps a closing panel in the page until it has shut. */
+.root { --ul-acc-ease: cubic-bezier(.32, .72, 0, 1); --ul-acc-dur: 340ms; }
+.panel { display: grid; grid-template-rows: 1fr; transition: grid-template-rows var(--ul-acc-dur) var(--ul-acc-ease); }
+.panel[data-starting-style], .panel[data-ending-style] { grid-template-rows: 0fr; }
+.clip { min-height: 0; overflow: hidden; }
+/* The text settles in just behind the height, out of a light blur. */
+.content {
+  padding: 0 4px 16px;
+  color: var(--ul-fg-2);
+  font-size: var(--ul-text-sm);
+  line-height: 1.55;
+  transition: opacity 260ms var(--ul-ease-out) 60ms, filter 260ms var(--ul-ease-out) 60ms, transform var(--ul-acc-dur) var(--ul-acc-ease);
+}
+.panel[data-starting-style] .content, .panel[data-ending-style] .content { opacity: 0; filter: blur(2px); transform: translateY(-6px); }
+.panel[data-ending-style] .content { transition: opacity 180ms var(--ul-ease-out), filter 180ms var(--ul-ease-out), transform var(--ul-acc-dur) var(--ul-acc-ease); }
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron, .panel, .content, .panel[data-ending-style] .content { transition: none; }
+  .panel[data-starting-style] .content, .panel[data-ending-style] .content { transform: none; }
+}
