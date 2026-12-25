@@ -31,15 +31,6 @@ export async function publishedContent(kind: "projects" | "journey", limit?: num
   return rows;
 }
 
-export async function publishedProject(slug: string) {
-  await connection();
-  if (!process.env.DATABASE_URL) return;
-  const { rows } = await database().query<ContentRecord>(`
-    SELECT ${recordColumns} FROM portfolio_content WHERE slug = $1 AND status = 'published'
-  `, [slug]);
-  return rows[0];
-}
-
 export async function adminContent(kind: Kind, status: Status | null) {
   const { rows } = await database().query<ContentRecord>(`
     SELECT ${recordColumns} FROM portfolio_content

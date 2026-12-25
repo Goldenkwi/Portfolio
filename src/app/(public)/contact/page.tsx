@@ -1,25 +1,14 @@
-import { PageIntro } from "@/src/features/portfolio/components/Editorial";
+import { Address } from "@/src/features/portfolio/components/Address";
 
-export const metadata = { title: "Contact" };
+export const metadata = { title: "Let’s talk" };
 
-const channels = [
-  { name: "GitHub", handle: "@Goldenkwi", href: "https://github.com/Goldenkwi" },
-];
+const email = "gantengammar667@gmail.com";
 
 export default function ContactPage() {
   return (
-    <div className="inner-page frame">
-      <PageIntro label="05 / CONTACT" title="Let’s talk" description="Have an idea or a question about something I built? Find me here." />
-      <div className="content-grid">
-        {channels.map(channel => (
-          <article className="catalog-card" key={channel.href}>
-            <a href={channel.href} target="_blank" rel="noopener noreferrer">
-              <div><p className="eyebrow">{channel.handle}</p><h2>{channel.name}</h2></div>
-              <span className="period" aria-hidden="true">↗</span>
-            </a>
-          </article>
-        ))}
-      </div>
+    <div className="talk" data-tone="ink">
+      <header><h1>Let’s talk</h1><p>A project, a bug, or a boss you can’t beat. Write me about any of them.</p></header>
+      <Address email={email} />
     </div>
   );
 }

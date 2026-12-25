@@ -6,7 +6,7 @@ Acuan: **SRS Personal Portfolio Website v1.0, 22 Desember 2026**. Dokumen ini me
 
 | Area | Ruang lingkup |
 | --- | --- |
-| Publik | Home 3D, About, Projects Published dan detail berbasis slug, Journey gabungan dengan modal, Contact berbasis tautan, empat demo di satu halaman Playground |
+| Publik | Home dengan cakram WebGL yang mengorbit di samping jendela tiap proyek dan foto berkedalaman, About, Projects dengan studi kasus berbasis slug yang dibuka infografis khusus per proyek (463 Applicants memakai kanvas 2D dengan 463 bidak dan tabel datanya), Journey gabungan yang dibuka satu meja pindai (WebGL): tiap barang di atasnya menuju satu cerita, urut waktu, bersama Experience dan Certification dari Admin, Contact berbasis tautan. Setiap adegan WebGL dan kanvas punya pembuka selama memuat (lampu pemindai di Journey, pemindai foto, Mac yang menyala, cakram yang dibagikan ke orbit, bidak yang masuk; aturannya di `src/features/portfolio/opening.ts`), empat demo di satu halaman Playground (nonaktif sementara) |
 | Admin | Login satu GitHub ID numerik, ringkasan jumlah aktual, daftar/filter status, detail, tambah, edit, ubah status dan hapus permanen Project, Experience, Certification |
 | Infrastruktur | Satu Next.js fullstack, Tailwind, PostgreSQL lokal, media persisten lokal via route handler, Three.js dan Draco yang di-host sendiri |
 | Batas | Tanpa akun publik, form kontak, inbox, modul Skills, pengelolaan profil, bulk action, pencarian, pagination, webhook Midtrans, database transaksi demo, atau backend terpisah |
@@ -90,9 +90,9 @@ flowchart TD
 | Aktor | Rute | Use case |
 | --- | --- | --- |
 | Visitor | `/`, `/about`, `/contact` | Mengenal developer dan membuka kanal kontak |
-| Visitor | `/projects`, `/projects/[slug]` | Lihat galeri, detail, lightbox, dan Live Demo |
-| Visitor | `/journey` | Lihat timeline, modal detail, dan lightbox |
-| Visitor | `/playground` | Google OAuth, GitHub OAuth, Midtrans Sandbox, dan viewer Three.js |
+| Visitor | `/projects`, `/projects/[slug]` | Lihat daftar proyek, studi kasus, dan Live Demo |
+| Visitor | `/journey` | Pindai barang di halaman pembuka, baca ceritanya urut waktu, dan buka studi kasus tiap proyek |
+| Visitor | `/playground` (nonaktif sementara, folder `_playground`) | Google OAuth, GitHub OAuth, Midtrans Sandbox, dan viewer Three.js |
 | Admin | `/admin/login`, `/admin` | Login/logout dan lihat hitungan per status |
 | Admin | `/admin/projects`, `/admin/experiences`, `/admin/certifications` | Lihat daftar; filter berdasarkan status; buka detail; buat/edit; ubah status; konfirmasi penghapusan permanen |
 
@@ -126,6 +126,6 @@ erDiagram
 
 - Contact dimulai dengan GitHub; nama Journey dipertahankan. Pesan kegagalan muncul per demo tanpa badge status global.
 - Admin dan demo memakai dua GitHub OAuth App, satu Google OAuth Web Client, dan sesi bertanda tangan dengan audience terpisah. Cookie HttpOnly dan SameSite=Lax; Secure pada HTTPS. OAuth menggunakan state dan PKCE.
-- Project memakai slug stabil setelah pembuatan dan `tech_stack` bertipe `text[]`. Existing URL gambar dan Live Demo harus HTTPS. Rasio gambar rekomendasi 16:10 untuk Project; gambar sertifikat dapat dilihat utuh melalui lightbox.
+- Project memakai slug stabil setelah pembuatan dan `tech_stack` bertipe `text[]`. Existing URL gambar dan Live Demo harus HTTPS. Rasio gambar rekomendasi 16:10 untuk Project; gambar sertifikat tampil utuh di Journey.
 - Midtrans: maksimal lima permintaan per menit per IP per proses, dengan IP dari proxy tepercaya pada produksi. Riwayat bersifat per tab dan berakhir bersama sesi tab tanpa tombol reset.
 - Verifikasi akhir dengan akun OAuth yang terdaftar, kredensial Midtrans Sandbox, dan perangkat mobile fisik. Target awal pengujian: LCP ≤ 2,5 s dan viewer ≥ 30 FPS pada ponsel target; angka ini belum merupakan hasil ukur. Uji Chromium, Firefox, Safari, dan fallback WebGL sebelum menetapkan versi minimum produksi.

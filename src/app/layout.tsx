@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
-import "@fontsource/barlow-condensed/latin-800.css";
-import "@fontsource-variable/space-grotesk";
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import "@/src/components/uilib/foundation.css";
-import "@fontsource-variable/fraunces";
-import "@fontsource/caveat/latin-700.css";
+import "@fontsource/gasoek-one/latin-400.css";
+import "@fontsource/zen-kaku-gothic-new/latin-500.css";
+import "@fontsource/zen-kaku-gothic-new/latin-700.css";
+import "@fontsource-variable/pixelify-sans";
+import "@fontsource/jacquard-24/latin-400.css";
+import "lenis/dist/lenis.css";
 import "./globals.css";
-import "./sketchbook.css";
+import "./site.css";
 
 export const metadata : Metadata = {
     title: { default: "MarCoding® — Ammar Zayyad", template: "%s — MarCoding" },
-    description: 'Muhammad Ammar Zayyad Rizki · Fullstack developer. Selected work, learning milestones, and interactive experiments.',
+    description: 'Ammar Zayyad is a fullstack developer in West Java, Indonesia, building web apps, APIs and the AI services behind them.',
     openGraph: {
         title: 'MarCoding — Ammar Zayyad',
-        description: 'Selected work, learning milestones, and interactive experiments.',
+        description: 'Fullstack developer in West Java, Indonesia. Web apps, APIs and AI services.',
         type: 'website'
     }
 }

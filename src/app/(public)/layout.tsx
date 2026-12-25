@@ -1,16 +1,14 @@
-import Link from "next/link";
-import { PublicFooter, PublicNavigation } from "@/src/features/portfolio/components/PublicShell";
+import { Fonts } from "@/src/features/portfolio/components/Fonts";
+import { SmoothScroll } from "@/src/features/portfolio/components/SmoothScroll";
+import { PublicFooter, PublicHeader } from "@/src/features/portfolio/components/PublicShell";
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
+      <Fonts names={["title", "text", "bold"]} />
+      <SmoothScroll />
       <a className="skip-link" href="#content">Skip to content</a>
-      <header className="site-header">
-        <div className="site-bar frame">
-          <Link href="/" className="brand" aria-label="MarCoding Home"><span aria-hidden="true">&lt;/&gt;</span> MarCoding</Link>
-          <PublicNavigation />
-        </div>
-      </header>
+      <PublicHeader />
       <main id="content">{children}</main>
       <PublicFooter />
     </>

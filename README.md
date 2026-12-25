@@ -9,7 +9,11 @@ Next.js App Router, Tailwind CSS, PostgreSQL, dan Three.js. Lihat [desain teknis
 3. Terapkan skema: `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/schema.sql`. Ekspor `DATABASE_URL` di terminal terlebih dahulu atau berikan connection string langsung ke `psql`.
 4. `npm ci` lalu `npm run dev`. Buka [http://localhost:3000](http://localhost:3000).
 
-Galeri dan Journey menampilkan data asli yang dipublikasikan dari `/admin`; database dimulai kosong. Halaman publik dan viewer dapat dipratinjau tanpa kredensial pihak ketiga.
+Proyek pilihan beserta studi kasusnya ada di `src/features/portfolio/projects.ts`. Infografis tiap proyek ada di `src/features/portfolio/components/infographics` dan dihubungkan lewat slug di `index.ts`; cerita di bawahnya (simulator LaporKu, pencarian Notes RAG, status Cheva Laundry) ada di `components/cases`. Proyek dan milestone yang dipublikasikan dari `/admin` ikut tampil di Projects dan Journey; database dimulai kosong. Halaman publik dan viewer dapat dipratinjau tanpa kredensial pihak ketiga.
+
+Selama adegan WebGL dan kanvas dimuat, tiap halaman memutar pembukanya sendiri. Aturan bersamanya (batas tunggu, tab di latar belakang, script yang tidak pernah datang) ada di `src/features/portfolio/opening.ts`. Tanpa JavaScript, dengan gerakan yang dikurangi, atau tanpa WebGL, halaman langsung tampil lengkap.
+
+Warna dan huruf diatur di bagian atas `src/app/site.css`. Section cakram di Home (`.work`) sengaja memakai huruf dan warna krem sendiri. Teks yang seharusnya tulisan tangan memakai font `Note`, untuk sementara IBM Plex Mono; ganti `@font-face`-nya di `src/app/infographics.css` saat font dari tulisan tangan asli sudah ada.
 
 ## Hubungkan integrasi
 
@@ -35,9 +39,15 @@ Model [Free Medieval Helmet](https://sketchfab.com/3d-models/free-medieval-helme
 
 ### Home artwork
 
-- [Macintosh 128K](https://commons.wikimedia.org/wiki/File:Macintosh_128k_transparency.png), Grm wnr, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The original PNG is unchanged; the CSS-styled adaptation with a smile is also available under CC BY-SA 3.0.
-- Temporary Unsplash photographs: [desk](https://images.unsplash.com/photo-1498050108023-c5249f4df085), [arcade](https://images.unsplash.com/photo-1550745165-9bc0b252726f), [board](https://images.unsplash.com/photo-1518770660439-4636190af475). Home replaces the shortcut links with up to three published projects.
+- [Macintosh 128K](https://commons.wikimedia.org/wiki/File:Macintosh_128k_transparency.png), Grm wnr, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The original PNG is unchanged. `mac-cover.webp` is an adaptation with different colours and a shadow; it and the versions with a face on the site (a smile, and Ammar’s own drawings) are also available under CC BY-SA 3.0.
+- Temporary Unsplash photographs: [desk](https://images.unsplash.com/photo-1498050108023-c5249f4df085), [arcade](https://images.unsplash.com/photo-1550745165-9bc0b252726f), [board](https://images.unsplash.com/photo-1518770660439-4636190af475). No page shows these any more.
 
-- About paintings (public domain, Wikimedia Commons): [The Alchemist](https://commons.wikimedia.org/wiki/File:Joseph_Wright_of_Derby_The_Alchemist.jpg), [Philosopher in Meditation](https://commons.wikimedia.org/wiki/File:Rembrandt_-_The_Philosopher_in_Meditation.jpg), [The Accolade](https://commons.wikimedia.org/wiki/File:Accolade_by_Edmund_Blair_Leighton.jpg).
-- Footer ASCII: sampled from the hands in Michelangelo’s [The Creation of Adam](https://commons.wikimedia.org/wiki/File:Michelangelo_-_Creation_of_Adam_(cropped).jpg).
+- Former About paintings, no longer shown (public domain, Wikimedia Commons): [The Alchemist](https://commons.wikimedia.org/wiki/File:Joseph_Wright_of_Derby_The_Alchemist.jpg), [Philosopher in Meditation](https://commons.wikimedia.org/wiki/File:Rembrandt_-_The_Philosopher_in_Meditation.jpg), [The Accolade](https://commons.wikimedia.org/wiki/File:Accolade_by_Edmund_Blair_Leighton.jpg).
+- ASCII hands on Contact: sampled from the hands in Michelangelo’s [The Creation of Adam](https://commons.wikimedia.org/wiki/File:Michelangelo_-_Creation_of_Adam_(cropped).jpg).
+- Made for this site: the photo figures and their barred prints (from Muhammad Ammar’s own photos), the disc prints, the gold disc behind Solaire, the cutting mat, and the keyboard, floppies and books (modelled in Blender).
+- Made with Gemini Nano Banana from text prompts, then cut out and coloured: Baud, Dot, Skip and Beep (`public/party`, original characters), and the clouds, the coffee, the mouse and the lake on About.
+- Also made with Gemini Nano Banana for the project pages (`public/info`): the street light, label maker, stamp, magnet, highlighter, papers, receipt, washing machine, clothes, pegs and pawns. The three line drawings in `public/manual` (Home) come from the same place. The posters on Home (`public/work/*-poster.webp`) are put together from the same objects, and the other pictures in `public/work` show pages of this site. Journey uses the pawns and clothes again, next to pictures of older versions of the Home discs (`public/kept`) and Ammar’s own photo with the certificate (`public/journey`).
+- The drawings on About (`print-*`, `pencil-*` and `boil-held` in `public/about`) are Muhammad Ammar’s own pencil sketches. The flat colours were added for this site; the lines are the original ones. The “Praise the Sun” photo is also Ammar’s own; the Solaire in it belongs to FromSoftware and Bandai Namco Entertainment.
+- Mushoku Tensei on About: covers of the English novels, volumes 1, 6, 10, 13 and 23, from the publisher [Seven Seas Entertainment](https://sevenseasentertainment.com/series/mushoku-tensei-jobless-reincarnation-light-novel/), illustrated by Shirotaka. They are shown whole and credited on the page. The covers and characters belong to their owners and are not covered by any licence in this repository.
+- Solaire of Astora (`public/about/solaire.webp`) is a cut-out of a Dark Souls screenshot from the owner’s own files. The character and the game belong to FromSoftware and Bandai Namco Entertainment; the picture is not covered by any licence in this repository.
 - Knight: Kay Lousberg, [KayKit Adventurers](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0), CC0. Idle clip retained, Draco compressed.

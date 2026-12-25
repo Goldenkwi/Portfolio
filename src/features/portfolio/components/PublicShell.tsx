@@ -2,71 +2,70 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { opens, type Tone } from "../tones";
+import { Hands } from "./Hands";
 
-import hands from "./hands.json";
+const pages: [href: string, label: string, tone: Tone][] = [["/", "Home", "white"], ["/about", "About", "sky"], ["/projects", "Projects", "yellow"], ["/journey", "Journey", "lime"], ["/contact", "Let’s talk", "red"]];
 
-const pages = [
-  ["/", "Home"], ["/about", "About"], ["/projects", "Projects"],
-  ["/journey", "Journey"], ["/playground", "Playground"], ["/contact", "Contact"],
-];
+/** The tone of whatever touches the lower edge of the header right now. */
+function useToneBelow(pathname: string, bar: React.RefObject<HTMLElement | null>) {
+  const [seen, setSeen] = useState("");
+  useEffect(() => {
+    const parts = () => [...document.querySelectorAll<HTMLElement>("#content [data-tone], #content ~ [data-tone]")];
+    const under = new Set<Element>();
+    let watch: IntersectionObserver | undefined;
+    // Parts can lie inside other parts. The innermost one comes last.
+    const tell = () => { const part = parts().filter(item => under.has(item)).pop(); if (part) setSeen(`${pathname} ${part.dataset.tone}`); };
+    const look = () => {
+      watch?.disconnect(); under.clear();
+      const edge = bar.current!.offsetHeight - 1;
+      watch = new IntersectionObserver(entries => {
+        entries.forEach(({ isIntersecting, target }) => { if (isIntersecting) under.add(target); else under.delete(target); });
+        tell();
+      }, { rootMargin: `-${edge}px 0px ${edge + 1 - innerHeight}px 0px` });
+      parts().forEach(part => watch!.observe(part));
+    };
+    look();
+    // Some parts change their tone while you look at them.
+    const change = new MutationObserver(tell);
+    change.observe(document.getElementById("content")!, { subtree: true, attributes: true, attributeFilter: ["data-tone"] });
+    addEventListener("resize", look);
+    return () => { watch?.disconnect(); change.disconnect(); removeEventListener("resize", look); };
+  }, [pathname, bar]);
+  const [page, tone] = seen.split(" ");
+  return page === pathname ? tone : opens(pathname);
+}
 
-export function PublicNavigation() {
-  const pathname = usePathname();
-  const menu = useRef<HTMLDetailsElement>(null);
-  function links(mobile = false) {
-    return pages.filter(([href]) => mobile || href !== "/contact").map(([href, label]) => {
-      const active = href === "/" ? pathname === href : pathname.startsWith(href);
-      return <Link key={href} href={href} onClick={() => menu.current?.removeAttribute("open")} aria-current={active ? "page" : undefined}><span className="rolling"><span data-label={label}>{label}</span></span></Link>;
-    });
-  }
-
+export function PublicHeader() {
+  const bar = useRef<HTMLElement>(null), menu = useRef<HTMLDetailsElement>(null);
+  const pathname = usePathname(), tone = useToneBelow(pathname, bar);
+  const links = (big: boolean) => pages.map(([href, label, own]) => {
+    const active = href === "/" ? pathname === href : pathname.startsWith(href);
+    return <Link key={href} href={href} data-page={href.slice(1) || "home"} data-tone={big ? own : undefined} onClick={() => menu.current?.removeAttribute("open")} aria-current={active ? "page" : undefined}><span className="rolling"><span data-label={label}>{label}</span></span></Link>;
+  });
   return (
-    <>
-      <nav className="site-nav" aria-label="Main navigation">{links()}</nav>
-      <Link href="/contact" className="header-contact"><span className="rolling"><span data-label="Contact">Contact</span></span> <span aria-hidden="true">↗</span></Link>
+    <header ref={bar} className="site-header" data-tone={tone}>
+      <Link href="/" className="brand" aria-label="MarCoding Home"><span aria-hidden="true">&lt;/&gt;</span><strong>MarCoding</strong></Link>
+      <nav className="site-nav" aria-label="Main navigation">{links(false)}</nav>
       <details className="mobile-nav" ref={menu}>
-        <summary>MENU <span aria-hidden="true">+</span></summary>
+        <summary>Menu</summary>
         <nav aria-label="Mobile navigation">{links(true)}</nav>
       </details>
-    </>
+    </header>
   );
 }
 
-function Hands() {
-  const holder = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    holder.current?.querySelectorAll("canvas").forEach((canvas, i) => {
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.font = "16px monospace";
-      ctx.fillStyle = "#ff593f";
-      hands[i].split("\n").forEach((row, y) => {
-        Array.from(row).forEach((letter, x) => {
-          ctx.globalAlpha = .2 + " .:;i/+xvczJLOQ0#@".indexOf(letter) / 22;
-          ctx.fillText(letter, x * 10, y * 16 + 15);
-        });
-      });
-    });
-  }, []);
-  return <div ref={holder} className="hands" aria-hidden="true">
-    <canvas width="1570" height="1056" /><canvas width="1770" height="1056" />
-  </div>;
-}
-
-export function SignOff() {
-  return <footer data-chapter className="chapter sign-off">
+/** Not on Contact: that page is an ending by itself. */
+export function PublicFooter() {
+  if (usePathname() === "/contact") return null;
+  return <footer className="sign-off" data-tone="ink">
     <div className="foot-links">
-      <Link href="/about">About ↗</Link><Link href="/projects">Projects ↗</Link>
-      <a href="https://github.com/Goldenkwi">GitHub ↗</a><a href="#content">Back to top ↑</a>
+      {pages.slice(1).map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
+      <a href="https://github.com/Goldenkwi">GitHub</a><a href="https://www.instagram.com/die4hop/">Instagram</a>
     </div>
     <Hands />
-    <small>© 2026 Muhammad Ammar Zayyad Rizki</small>
+    <small>© 2026 Muhammad Ammar Zayyad Rizki, West Java</small>
     <Link href="/" className="signature">MarCoding</Link>
   </footer>;
-}
-
-export function PublicFooter() {
-  return usePathname() === "/" ? null : <SignOff />;
 }

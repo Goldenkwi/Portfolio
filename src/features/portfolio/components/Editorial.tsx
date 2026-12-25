@@ -1,11 +1,3 @@
-import type { ReactNode } from "react";
-
-export function Chapter({ id, label, children }: {
-  id: string; label: string; children: ReactNode;
-}) {
-  return <section id={id} aria-label={label} data-chapter className="chapter">{children}</section>;
-}
-
 export function PageIntro({ label, title, description }: { label: string; title: string; description?: string }) {
   return (
     <div className="page-intro">

@@ -1,13 +1,16 @@
-import Link from "next/link";
-import { Work } from "@/src/features/portfolio/components/Work";
-import { publishedContent } from "@/src/features/content/store";
+import { ProjectIndex } from "@/src/features/portfolio/components/ProjectIndex";
+import { wide } from "@/src/features/portfolio/letters";
+import { allProjects } from "@/src/features/portfolio/projects";
+import { toneOf } from "@/src/features/portfolio/tones";
 
 export const metadata = { title: "Projects" };
 
 export default async function ProjectsPage() {
-  const projects = await publishedContent("projects");
-  return <div className="inner-page frame archive">
-    <Work archive items={projects.map(p => ({ name:p.name, image:p.image, field:p.techStack.join(" / "), href:`/projects/${p.slug}`, project:true }))} />
-    {!projects.length && <div className="empty-panel"><strong>No published projects yet.</strong><Link className="text-link" href="/playground">Explore the Playground ↗</Link></div>}
-  </div>;
+  const projects = (await allProjects()).map(({ slug, name, kind, year, role, pitch, shot }, i) => ({ slug, name, kind, year, role, pitch, shot, tone: toneOf(slug, i), width: wide(name) }));
+  return (
+    <section className="projects" data-tone="white">
+      <header><h1>Projects</h1><p>Smaller experiments live on <a href="https://github.com/Goldenkwi">GitHub</a></p></header>
+      <ProjectIndex projects={projects} />
+    </section>
+  );
 }
