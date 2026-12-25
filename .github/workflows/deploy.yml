@@ -1,0 +1,60 @@
+# Every push to main goes live: GitHub builds the site, and the server tries that build on a spare
+# port before it switches over. If anything fails, the version that was live stays.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+# One at a time. If several pushes are waiting, only the newest is deployed.
+concurrency: deploy
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+      - run: tar -czf site.tgz --exclude=.next/cache .next public package.json package-lock.json next.config.ts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: site.tgz
+          archive: false
+          retention-days: 1
+
+  # This job holds the key to the server, so no npm package may run in it.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://marwebsite.my.id
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site.tgz
+      - name: Put it live
+        env:
+          KEY: ${{ secrets.DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          TO: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
+        run: |
+          umask 077
+          echo "$KEY" > key
+          echo "$KNOWN_HOSTS" > known_hosts
+          ssh -i key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=known_hosts \
+            -o ConnectTimeout=20 -o ServerAliveInterval=15 "$TO" "$GITHUB_SHA" < site.tgz

@@ -33,6 +33,14 @@ Isi `ADMIN_GITHUB_ID` dengan nilai numerik `id` dari GitHub API. Masukkan client
 - Pasang reverse proxy HTTPS, isi `APP_URL` dengan URL HTTPS, dan batasi akses langsung ke port Next.js. Set `TRUSTED_IP_HEADER`, misalnya `X-Real-IP`, lalu timpa header tersebut di proxy (`proxy_set_header X-Real-IP $remote_addr;` pada Nginx). Izinkan body hingga sedikit di atas 2 MiB; aplikasi memvalidasi file maksimum 2 MiB. Rate limit Sandbox: lima permintaan per menit per IP pada satu proses.
 - Simpan PostgreSQL dan `UPLOAD_DIR` di volume persisten terpisah dari build. Aplikasi mencatat file yang perlu dibersihkan di PostgreSQL dan mencoba ulang setiap menit jika penghapusan gagal. Jadwalkan backup PostgreSQL dan direktori gambar bersama, saat tidak ada penulisan admin, dan uji restore sebelum dipakai produksi.
 
+## Deploy otomatis
+
+Setiap push ke `main` langsung naik ke [marwebsite.my.id](https://marwebsite.my.id). `.github/workflows/deploy.yml` membangun situs di GitHub, lalu mengirim hasilnya ke server lewat SSH. Di sana `.github/deploy-on-server.sh` memasangnya di folder baru, mencobanya di port cadangan, baru memindahkan situs ke versi itu. Kalau salah satu langkah gagal, versi yang sedang tayang tidak berubah. Prosesnya bisa dilihat di tab **Actions**.
+
+- Environment `production` di GitHub menyimpan `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_KEY`, dan `DEPLOY_KNOWN_HOSTS`, dan hanya bisa dipakai dari branch `main`. Kunci SSH itu hanya bisa menjalankan skrip deploy.
+- Yang berjalan di server adalah salinan skripnya, `~/marwebsite/deploy.sh`. Setelah mengubah skrip di repositori, salin lagi ke sana.
+- Untuk kembali ke versi sebelumnya, jalankan `git revert` lalu push. Server juga menyimpan tiga versi terakhir di `~/marwebsite/releases`.
+
 ## Kredit
 
 Model [Free Medieval Helmet](https://sketchfab.com/3d-models/free-medieval-helmet-5c52e9c3fac34406a1d4e4493f3b0160) oleh Butanero, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), dikompresi ke Draco dan dirender dengan Three.js. Ilustrasi fallback dibuat dengan Gemini Nano Banana. Accordion, Tabs, dan Toast berasal dari [UI Library](https://uilibrary.dev/docs).
