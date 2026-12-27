@@ -20,6 +20,7 @@ export function ProjectOrbit({ projects }: { projects: Item[] }) {
   const ring = useRef<HTMLElement>(null);
   const spot = useRef<HTMLDivElement>(null);
   const router = useRouter();
+  const finger = useRef<{ x: number; y: number } | undefined>(undefined);
   const [active, setActive] = useState(0);
   const project = projects[active], count = projects.length;
 
@@ -124,7 +125,15 @@ export function ProjectOrbit({ projects }: { projects: Item[] }) {
 
   return (
     <section ref={root} className="work" id="work" data-tone="ink" aria-labelledby="work-title" style={{ "--count": count } as React.CSSProperties}>
-      <div className="work-stage">
+      <div className="work-stage"
+        onTouchStart={({ touches }) => { finger.current = touches.length === 1 ? { x: touches[0].clientX, y: touches[0].clientY } : undefined; }}
+        onTouchEnd={({ changedTouches }) => {
+          const from = finger.current, end = changedTouches[0];
+          finger.current = undefined;
+          if (!from) return;
+          const x = end.clientX - from.x, y = end.clientY - from.y;
+          if (Math.abs(x) > 40 && Math.abs(x) > Math.abs(y) * 1.6) go(clamp(active - Math.sign(x), 0, count - 1));
+        }}>
         <i ref={ring} className="work-ring" aria-hidden="true" />
         <div ref={sheet} className="work-discs" aria-hidden="true">
           <div ref={spot} className="work-spot">
@@ -138,9 +147,9 @@ export function ProjectOrbit({ projects }: { projects: Item[] }) {
         <h2 id="work-title" className="work-title">Things<br />I’ve made</h2>
         <div className="work-windows">
           {projects.map((item, index) => (
-            <figure key={item.slug} className="window" data-state={index < active ? "past" : index > active ? "next" : "now"} style={{ "--back": Math.max(0, active - index) } as React.CSSProperties} aria-hidden={index !== active}>
+            <figure key={item.slug} className="window" data-state={index < active ? "past" : index > active ? "next" : "now"} style={{ "--back": clamp(active - index, 0, 3) } as React.CSSProperties} aria-hidden={index !== active}>
               <figcaption>{item.name}</figcaption>
-              <div className="window-view">{item.poster && <Image src={item.poster.src} alt={item.poster.alt} width={item.poster.width} height={item.poster.height} sizes="(max-width: 760px) 90vw, 50vw" unoptimized={item.poster.src.startsWith("http")} />}</div>
+              <Link className="window-view" href={`/projects/${item.slug}`} tabIndex={-1} draggable={false}>{item.poster && <Image src={item.poster.src} alt={item.poster.alt} width={item.poster.width} height={item.poster.height} sizes="(max-width: 760px) 90vw, 50vw" unoptimized={item.poster.src.startsWith("http")} draggable={false} />}</Link>
             </figure>
           ))}
         </div>

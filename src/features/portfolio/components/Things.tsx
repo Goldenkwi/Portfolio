@@ -1,7 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Shot } from "../projects";
+import type { Tone } from "../tones";
 import { teams } from "./infographics/crowd";
+import { mirrored, motifs } from "./infographics/motifs";
 import { ProjectImage } from "./Media";
 
 export type Stop = {
@@ -115,6 +117,50 @@ function Site({ stop }: { stop: Stop }) {
   </>;
 }
 
+/** A classroom from above. One chair is taken, and a dashed line walks from there to the front, where the others look. */
+function Classroom({ stop }: { stop: Stop }) {
+  const [notes, questions] = stop.title.split(/(?<=\.) /);
+  return <>
+    <div className="front"><When stop={stop} /><h2 id={`${stop.id}-title`}>{notes} <span>{questions}</span></h2><p>{stop.text}</p></div>
+    <svg className="chairs" viewBox="0 0 1200 400" role="img" aria-label="Three rows of chairs, seen from above. A dashed line runs from one of them to the front of the class.">
+      <defs><g id="chair"><rect x="-30" y="-26" width="60" height="54" rx="9" /><rect x="-34" y="32" width="68" height="13" rx="6" /><path d="M36-34H64Q72-34 72-26V14Q72 20 66 20H56V-6H36Z" /></g></defs>
+      {[0, 1, 2].flatMap(row => [...Array(9)].map((_, at) => <use key={`${row}-${at}`} href="#chair" x={70 + at * 116 + (at > 4 ? 90 : 0)} y={140 + row * 106} data-mine={(row === 2 && at === 2) || undefined} />))}
+      <path className="walk" d="M302 300C302 262 420 252 520 246S632 250 636 190S650 50 760 44" />
+      <circle cx="782" cy="42" r="26" /><text x="186" y="102">?</text><text x="418" y="102">?</text><text x="1072" y="102">?</text>
+    </svg>
+  </>;
+}
+
+/** The section is a roll of fabric, and the words are the label that was sewn on. */
+function Cloth({ stop }: { stop: Stop }) {
+  return <div className="sewn"><When stop={stop} /><h2 id={`${stop.id}-title`}>{stop.title}</h2><p>{stop.text}</p><More stop={stop} /></div>;
+}
+
+/** The title is an order, one ticket for each word. */
+function Tickets({ stop }: { stop: Stop }) {
+  return <>
+    <h2 className="tickets" id={`${stop.id}-title`}>{stop.title.split(" ").map((word, i) => <span className="slip" key={word}><b aria-hidden="true">{i + 1}</b>{word} </span>)}</h2>
+    <div className="thing-words"><When stop={stop} /><p>{stop.text}</p><More stop={stop} /></div>
+    <Image className="lunch" src="/info/plate.webp" alt="" width={1200} height={1200} sizes="(max-width: 860px) 90vw, 46vw" />
+  </>;
+}
+
+function Barbell({ stop }: { stop: Stop }) {
+  return <>
+    <div className="lift"><i className="gf-bar" aria-hidden="true" />{["left", "right"].map(side => <div className="gf-plates" data-side={side} key={side} aria-hidden="true"><i /><i /><i /><i /><b /></div>)}<h2 id={`${stop.id}-title`}>{stop.title}</h2></div>
+    <div className="thing-words"><When stop={stop} /><p>{stop.text}</p><More stop={stop} /></div>
+  </>;
+}
+
+function Hall({ stop }: { stop: Stop }) {
+  return <>
+    {/* eslint-disable-next-line @next/next/no-img-element -- These are the game's own pixels. Scaling them on a server would blur them. */}
+    <img className="hall" src="/info/vow-room.webp" alt="A dark hall with torches. A skeleton stands in the middle, another one rides a barrel." width={640} height={287} loading="lazy" />
+    <h2 id={`${stop.id}-title`}>{stop.title}</h2>
+    <div className="thing-words"><When stop={stop} /><p>{stop.text}</p><More stop={stop} /></div>
+  </>;
+}
+
 /** Anything without a layout of its own, such as a milestone from the Admin: a print, or just the words. */
 function Plain({ stop }: { stop: Stop }) {
   return <>
@@ -125,11 +171,14 @@ function Plain({ stop }: { stop: Stop }) {
 
 const looks: Record<string, [string, ({ stop }: { stop: Stop }) => React.ReactNode]> = {
   "internship-data": ["queues", Queues], "cheva-laundry": ["line", Line], "notes-rag": ["note", Note], "laporku": ["label", Label], "difera-2026": ["first", First], "marcoding": ["site", Site],
+  "telkom-2025": ["class", Classroom], "pixmotif": ["cloth", Cloth], "kantin-fit": ["tickets", Tickets], "gymflow": ["lift", Barbell], "hollow-vow": ["hall", Hall],
 };
+
+const tones: Record<string, Tone | undefined> = { queues: "sky", first: "red", class: "yellow", tickets: "lime", hall: "ember" };
 
 export function Things({ stops }: { stops: Stop[] }) {
   return stops.map((stop, i) => {
     const [look, Look] = looks[stop.id] ?? ["plain", Plain];
-    return <section key={stop.id} id={stop.id} className={`thing thing-${look}`} data-tone={look === "queues" ? "sky" : look === "first" ? "red" : undefined} data-bare={look === "plain" && !stop.image || undefined} data-side={i % 2 ? "right" : "left"} aria-labelledby={`${stop.id}-title`}><Look stop={stop} /></section>;
+    return <section key={stop.id} id={stop.id} className={`thing thing-${look}`} data-tone={tones[look]} style={look === "cloth" ? { backgroundImage: mirrored(motifs[1]) } : undefined} data-bare={look === "plain" && !stop.image || undefined} data-side={i % 2 ? "right" : "left"} aria-labelledby={`${stop.id}-title`}><Look stop={stop} /></section>;
   });
 }

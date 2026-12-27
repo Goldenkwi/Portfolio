@@ -119,7 +119,7 @@ function plainPrint(name: string) {
   return board;
 }
 
-export const madeDiscs = ["laporku", "notes-rag", "cheva-laundry", "internship-data", "marcoding"];
+export const madeDiscs = ["laporku", "hollow-vow", "kantin-fit", "notes-rag", "gymflow", "cheva-laundry", "pixmotif", "internship-data", "marcoding"];
 
 export async function loadPrint({ slug, name }: { slug: string; name: string }): Promise<TexImageSource> {
   if (!madeDiscs.includes(slug)) { await document.fonts.load("800 60px 'Fraunces Variable'"); return plainPrint(name); }

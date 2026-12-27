@@ -29,7 +29,7 @@ export function ProjectIndex({ projects }: { projects: Item[] }) {
             {role && <span><b>My part:</b> {role}</span>}
             <span className="strip-read" aria-hidden="true">Read the case study</span>
           </span>
-          {shot && <span className="strip-shot"><Image src={shot.src} alt="" width={shot.width} height={shot.height} sizes="(max-width: 860px) 100vw, 46vw" loading={early || i < 2 ? "eager" : "lazy"} unoptimized={shot.src.startsWith("http")} /></span>}
+          {shot && <span className="strip-shot"><Image src={shot.src} alt="" width={shot.width} height={shot.height} sizes="(max-width: 860px) 100vw, 46vw" loading={early || i < 2 ? "eager" : "lazy"} unoptimized={shot.src.startsWith("http")} style={{ "--look": `${shot.look ?? 0}%` } as React.CSSProperties} /></span>}
         </Link>
       </li>)}
     </ul>

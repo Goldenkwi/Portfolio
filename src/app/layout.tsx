@@ -11,11 +11,11 @@ import "./globals.css";
 import "./site.css";
 
 export const metadata : Metadata = {
-    title: { default: "MarCoding® — Ammar Zayyad", template: "%s — MarCoding" },
-    description: 'Ammar Zayyad is a fullstack developer in West Java, Indonesia, building web apps, APIs and the AI services behind them.',
+    title: { default: "MarCoding — Ammar Zayyad", template: "%s — MarCoding" },
+    description: 'Ammar Zayyad is a full-stack developer in West Java, Indonesia, building web apps, APIs and the AI services behind them.',
     openGraph: {
         title: 'MarCoding — Ammar Zayyad',
-        description: 'Fullstack developer in West Java, Indonesia. Web apps, APIs and AI services.',
+        description: 'Full-stack developer in West Java, Indonesia. Web apps, APIs and AI services.',
         type: 'website'
     }
 }

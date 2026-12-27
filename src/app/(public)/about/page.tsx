@@ -1,15 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
+import { CvLink, email } from "@/src/features/portfolio/components/ContactLinks";
 import { Depth } from "@/src/features/portfolio/components/Depth";
-import { Novels } from "@/src/features/portfolio/components/Novels";
+import { Shelf } from "@/src/features/portfolio/components/Shelf";
 import { PhotoFigure } from "@/src/features/portfolio/components/PhotoFigure";
 import { Print } from "@/src/features/portfolio/components/Print";
 
 export const metadata = { title: "About" };
 
 const facts = [
-  ["Roles I take", "Fullstack, AI engineering, mobile, project management"],
-  ["I work with", "TypeScript, JavaScript, PHP, Java, Python, Laravel, NestJS"],
+  ["Studying", "Application Software Engineering at Telkom University, since 2025"],
+  ["Chevalier Lab", "Learned backend there, then became a backend mentor"],
+  ["Roles I take", "Full-stack, AI engineering, mobile, project management"],
+  ["I work with", "TypeScript, React, Next.js, PHP, Laravel, Python, FastAPI, Express, R, Java, NestJS"],
   ["Learning now", "Rust, system design, MLOps"],
   ["My setup", "Arch and Fedora on Wayland, kitty, zsh, VS Code and Neovim"],
   ["Off the keyboard", "Night rides, games, the gym, drawing"],
@@ -36,8 +39,14 @@ export default function AboutPage() {
     <section className="me" data-tone="white">
       <h1><small>Hi, I’m</small> Ammar</h1>
       <PhotoFigure first name="stare" label="Ammar seen from above: a big head with round glasses, a cream jacket over a batik shirt, and very small feet" />
-      <p className="me-copy">I’m a fullstack developer from West Java. Online I go by MarCoding, and you can call me Mar. I like knowing how the whole thing works, so I rarely stay on one side of the stack.</p>
+      <p className="me-copy">I’m a full-stack developer from West Java, and I study software engineering at Telkom University. Online I go by MarCoding, and you can call me Mar. I like knowing how the whole thing works, so I rarely stay on one side of the stack.</p>
       <Image className="floppies" data-drift style={depth(-7)} src="/about/disks.webp" alt="Three floppy disks labelled portfolio final, final 2 and real final" width={780} height={650} sizes="(max-width: 860px) 46vw, 24vw" loading="eager" />
+    </section>
+
+    <section className="facts" data-tone="white" aria-labelledby="facts-title">
+      <h2 id="facts-title">The short version</h2>
+      <dl>{facts.map(([term, detail]) => <div key={term}><dt>{term}</dt><dd>{detail}</dd></div>)}</dl>
+      <div className="facts-links"><CvLink className="button" /><Link className="button plain-button" href="/projects">See my projects</Link><Link className="button plain-button" href="/journey">How I got here</Link><a className="button plain-button" href="#outside">Outside the code ↓</a></div>
     </section>
 
     <section className="coding" data-tone="mat" aria-label="Coding">
@@ -60,9 +69,9 @@ export default function AboutPage() {
     <section className="thinking" data-tone="red" aria-labelledby="thinking">
       <h2 id="thinking"><span data-lean="8">What makes a decision</span> <em data-lean="-12">a good one?</em></h2>
       <Image className="kafka" src="/about/portrait-print.webp" alt="Portrait of Ammar in a suit, blurred by movement and printed in black ink" width={825} height={1100} sizes="(max-width: 860px) 116vw, 58vw" />
-      <div className="letter" data-reveal>
+      <div className="letter" id="kafka" data-reveal>
         <h3>I overthink, on purpose.</h3>
-        <p>I like sitting with a question long enough to change my mind. Franz Kafka is good company for that. His people get lost in systems nobody can explain, which is a useful warning if you build systems. So in LaporKu every report carries a history that nobody can edit.</p>
+        <p>I like sitting with a question long enough to change my mind. Franz Kafka is good company for that. His people get lost in systems nobody can explain, which is a useful warning if you build systems. So in LaporKu, whoever reports a problem can read every step it went through.</p>
         <p>On YouTube it’s Ardhianzy, who talks philosophy in Indonesian.</p>
       </div>
       <i className="burn" aria-hidden="true" />
@@ -81,15 +90,10 @@ export default function AboutPage() {
       </div>
     </section>
 
-    <section className="anime" data-tone="sky" aria-labelledby="anime">
-      <div className="lake"><Image src="/about/lake.webp" alt="" width={2400} height={1350} sizes="(max-width: 860px) 356vw, 120vw" /></div>
+    <section className="outside" id="outside" data-tone="sky" aria-labelledby="outside-title">
       <Image className="clouds" data-drift style={depth(5)} src="/about/clouds.webp" alt="" width={2048} height={683} sizes="(max-width: 860px) 210vw, 112vw" />
-      <h2 id="anime"><span data-word="Mushoku">Mushoku</span> <span data-word="Tensei">Tensei</span></h2>
-      <Novels />
-      <div className="anime-copy">
-        <p>A man gives up on his first life, gets a second one, and this time he really tries. I love this series. My favourites are Rudeus and the family he builds.</p>
-        <p className="anime-credit">Novels by Rifujin na Magonote, art by Shirotaka. The covers come from <a href="https://sevenseasentertainment.com/series/mushoku-tensei-jobless-reincarnation-light-novel/">Seven Seas</a>, who publish them in English.</p>
-      </div>
+      <h2 id="outside-title">Outside the code</h2>
+      <Shelf songs={songs} />
     </section>
 
     <section className="draw" data-tone="yellow" aria-labelledby="draw">
@@ -101,20 +105,23 @@ export default function AboutPage() {
       </div>
       <figure className="print-laugh" data-drift style={depth(4)}><Print name="laugh" alt="Drawing by Ammar: someone laughing with both hands up" width={900} height={1332} sizes="(max-width: 860px) 46vw, 20vw" /></figure>
       <figure className="print-hair" data-drift style={depth(-3)}><Print name="hair" alt="Drawing by Ammar: a face looking up from under a straight fringe" width={900} height={917} sizes="(max-width: 860px) 52vw, 26vw" /></figure>
-      <p className="draw-copy">Mostly faces, mostly in pencil. Dynamic poses are still a pain. Slide a print away, the pencil is still under it.</p>
+      <p className="draw-copy">Mostly faces, mostly in pencil. Dynamic poses are still a pain. Point at a print or tap it, the pencil is still under it.</p>
     </section>
 
-    <section className="facts" data-tone="white" aria-labelledby="facts-title">
+    <section className="keepsakes" data-tone="white" aria-labelledby="keepsakes-title">
       <figure className="jackets">
         {[1, 2, 3, 4].map(n => <Image key={n} src={`/about/jacket-${n}.webp`} alt="" width={600} height={800} sizes="(max-width: 860px) 40vw, 18vw" />)}
         <figcaption>Same face, four jackets</figcaption>
       </figure>
-      <h2 id="facts-title">The short version</h2>
-      <dl>{facts.map(([term, detail]) => <div key={term}><dt>{term}</dt><dd>{detail}</dd></div>)}</dl>
-      <div className="facts-links"><Link className="button" href="/projects">See my projects</Link><Link className="button plain-button" href="/journey">How I got here</Link></div>
+      <h2 id="keepsakes-title">Meet the crew</h2>
       <figure className="toys">
         {toys.map(([name, width, story]) => <div key={name}><Image src={`/party/${name.toLowerCase()}.webp`} alt="" width={width} height={1400} sizes="(max-width: 860px) 40vw, 12vw" /><p><b>{name}</b> {story}</p></div>)}
       </figure>
+    </section>
+
+    <section className="home-contact" data-tone="ink" aria-label="Contact">
+      <h2><Link href="/contact">Your turn <span aria-hidden="true">↗</span></Link></h2>
+      <div><a href={`mailto:${email}`}>{email}</a><CvLink /></div>
     </section>
   </div>;
 }

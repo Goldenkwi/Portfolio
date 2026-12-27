@@ -39,61 +39,68 @@ const gather = (count: number, x: number, y: number, room: number) => Array.from
   return [x + away * Math.cos(turn), y + away * Math.sin(turn) * .6];
 });
 
-/** Where everybody stands for each question. The first `women` pawns are cream, the rest black. */
-export function plan(scene: number, width: number, height: number, top: number): Plan {
+/** Where everybody stands for each question. The first `women` pawns are cream, the rest black. On a phone they use what is left of the screen below the text, which ends at `under`. */
+export function plan(scene: number, width: number, height: number, top: number, under = 0): Plan {
   const phone = width <= 860, unit = phone ? width / 100 : Math.min(width / 100, height * .016);
   const left = phone ? 0 : (width - unit * 100) / 2, floor = height / unit;
   const px = (x: number) => left + x * unit, py = (y: number) => y * unit;
+  const from = under / unit, free = floor - from;
   const spots: [number, number][] = new Array(everyone);
 
   if (scene === 1) {
-    const [one, two] = phone ? [{ x: 50, y: 108, room: 2.4 }, { x: 62, y: 168, room: 2.5 }] : [{ x: 36, y: floor - 18, room: 1.24 }, { x: 80, y: floor - 14, room: 1.24 }];
+    // Two crowds under each other, as big as the screen allows.
+    const room = Math.min(2.4, (free - 29) / 35.6), first = from + 18 + room * 11.1, second = first + room * 17.9 + 6;
+    const [one, two] = phone ? [{ x: 48, y: first, room }, { x: 64, y: second, room }] : [{ x: 36, y: floor - 18, room: 1.24 }, { x: 80, y: floor - 14, room: 1.24 }];
     gather(women, px(one.x), py(one.y), one.room * unit).forEach((spot, at) => { spots[at] = spot; });
     gather(everyone - women, px(two.x), py(two.y), two.room * unit).forEach((spot, at) => { spots[women + at] = spot; });
     return { spots, tall: (phone ? 5.4 : 3.5) * unit, plain: false, labels: phone
-      ? [{ name: "women", value: women, x: px(6), y: py(54), look: "big" }, { name: "men", value: everyone - women, x: px(6), y: py(160), look: "big" }]
+      ? [{ name: "women", value: women, x: px(5.2), y: py(from + 4), look: "big" }, { name: "men", value: everyone - women, x: px(5.2), y: py(second - 7), look: "big" }]
       : [{ name: "women", value: women, x: px(5), y: py(floor - 43), look: "big" }, { name: "men", value: everyone - women, x: px(69), y: py(floor - 41), look: "big" }] };
   }
 
   if (scene === 2) {
     let woman = 0, man = women;
+    // Nine rows on a phone: the name on top, its people right below.
+    const row = Math.min(13.4, (free - 5) / teams.length), start = from + 3.5;
     const labels: Label[] = teams.map(([name, w, m, short], team) => {
       const across = phone ? 0 : 6;
       for (let at = 0; at < w + m; at++) {
         const spot: [number, number] = phone
-          ? [px(6.4 + (at >> 1) * 1.42 + (at % 2) * .3), py(80.6 + team * 13.4 + (at % 2) * 1.7)]
+          ? [px(6.4 + (at >> 1) * 1.42 + (at % 2) * .3), py(start + team * row + Math.min(9.2, row - 2) + (at % 2) * 1.7)]
           : [px(5.6 + team * 10.3 + (at % across) * 1.36), py(floor - 10.6 - Math.floor(at / across) * 1.5)];
         if (at < w) spots[woman++] = spot; else spots[man++] = spot;
       }
-      return { name: short ?? name, value: w + m, look: phone ? "row" : "column", x: phone ? px(5.2) : px(4.9 + team * 10.3), y: phone ? py(71.4 + team * 13.4) : py(floor - 9.6) };
+      return { name: short ?? name, value: w + m, look: phone ? "row" : "column", x: phone ? px(5.2) : px(4.9 + team * 10.3), y: phone ? py(start + team * row) : py(floor - 9.6) };
     });
-    return { spots, tall: (phone ? 4.2 : 3) * unit, plain: false, labels };
+    return { spots, tall: (phone ? Math.min(4.2, row * .36) : 3) * unit, plain: false, labels };
   }
 
   if (scene === 3) {
     let at = 0;
-    const room = (phone ? 1.62 : .76) * unit, labels: Label[] = [];
+    // The map is 124 high on a phone. On a low one it gets flatter, and the groups get smaller with it.
+    const flat = Math.min(1.1, (free - 26) / 124), room = (phone ? 1.62 * Math.min(1, flat + .06) : .76) * unit, high = (phone ? 3.8 * Math.min(1, flat + .12) : 2.4) * unit, labels: Label[] = [];
     for (const [name, people, x, y, phoneX, phoneY] of provinces) {
-      const cx = px(phone ? phoneX : x), cy = py(phone ? 80 + (phoneY - 74) * Math.min(1.1, (floor - 88) / 128) : y * floor / 62.5 - 1);
+      const cx = px(phone ? phoneX : x), cy = py(phone ? from + 14 + (phoneY - 74) * flat : y * floor / 62.5 - 1);
       for (const spot of gather(people, cx, cy, room)) spots[shuffled[at++]] = spot;
-      const reach = room * Math.sqrt(people) * .6, tall = (phone ? 3.8 : 2.4) * unit;
-      if (people > 20) labels.push({ name, value: people, x: cx, y: cy - reach - tall, look: "spot" });
-      else if (!phone || people > 4) labels.push({ name, value: people, x: cx, y: cy + reach + .3 * unit, look: "small" });
+      const reach = room * Math.sqrt(people) * .6, named = !phone || people > (width < 350 ? 8 : 4);
+      if (people > 20) labels.push({ name, value: people, x: phone ? Math.max(cx, 66) : cx, y: cy - reach - high * .9, look: "spot" });
+      else if (named) labels.push({ name, value: people, x: cx, y: cy + reach + .3 * unit, look: "small" });
     }
-    return { spots, tall: (phone ? 3.8 : 2.4) * unit, plain: true, labels };
+    return { spots, tall: high, plain: true, labels };
   }
 
   if (scene === 4) {
-    const step = (phone ? 3.1 : 1.62) * unit, [x, y] = phone ? [px(44), py(84)] : [px(41), py(floor - 42)];
+    const small = Math.min(1, (free - 12) / 104), step = (phone ? 3.1 * small : 1.62) * unit, peak = from + 9, rest = peak + 24 * 3.1 * .82 * small + 20 * small;
+    const [x, y] = phone ? [px(44), py(peak)] : [px(41), py(floor - 42)];
     let row = 0, column = 0;
     for (let at = 0; at < everyone; at++) {
       if (at === leaders) break;
       spots[shuffled[at]] = [x + (column - row / 2) * step, y + row * step * (phone ? .82 : .92)];
       if (++column > row) { row++; column = 0; }
     }
-    gather(everyone - leaders, phone ? px(64) : px(80.6), phone ? py(176) : py(floor - 13), (phone ? 2.1 : 1.24) * unit).forEach((spot, at) => { spots[shuffled[leaders + at]] = spot; });
-    return { spots, tall: (phone ? 5 : 3.3) * unit, plain: true, labels: phone
-      ? [{ name: "say they can lead", value: leaders, x: px(60), y: py(76), look: "big" }, { name: "are left to follow", value: everyone - leaders, x: px(6), y: py(160), look: "big" }]
+    gather(everyone - leaders, phone ? px(66) : px(80.6), phone ? py(rest) : py(floor - 13), (phone ? 2.1 * small : 1.24) * unit).forEach((spot, at) => { spots[shuffled[leaders + at]] = spot; });
+    return { spots, tall: (phone ? 5 * small : 3.3) * unit, plain: true, labels: phone
+      ? [{ name: "say they can lead", value: leaders, x: px(60), y: py(from + 6), look: "big" }, { name: "are left to follow", value: everyone - leaders, x: px(5.2), y: py(rest - 9), look: "big" }]
       : [{ name: "say they can lead", value: leaders, x: px(5), y: py(floor - 40), look: "big" }, { name: "are left to follow", value: everyone - leaders, x: px(68), y: py(floor - 41), look: "big" }] };
   }
 

@@ -19,7 +19,7 @@ function useToneBelow(pathname: string, bar: React.RefObject<HTMLElement | null>
     const tell = () => { const part = parts().filter(item => under.has(item)).pop(); if (part) setSeen(`${pathname} ${part.dataset.tone}`); };
     const look = () => {
       watch?.disconnect(); under.clear();
-      const edge = bar.current!.offsetHeight - 1;
+      const edge = Math.max(0, bar.current!.offsetHeight - 1);
       watch = new IntersectionObserver(entries => {
         entries.forEach(({ isIntersecting, target }) => { if (isIntersecting) under.add(target); else under.delete(target); });
         tell();
@@ -48,7 +48,11 @@ export function PublicHeader() {
     <header ref={bar} className="site-header" data-tone={tone}>
       <Link href="/" className="brand" aria-label="MarCoding Home"><span aria-hidden="true">&lt;/&gt;</span><strong>MarCoding</strong></Link>
       <nav className="site-nav" aria-label="Main navigation">{links(false)}</nav>
-      <details className="mobile-nav" ref={menu}>
+      <details className="mobile-nav" ref={menu} onKeyDown={event => {
+        if (event.key !== "Escape" || !menu.current?.open) return;
+        menu.current.open = false;
+        menu.current.querySelector("summary")?.focus();
+      }}>
         <summary>Menu</summary>
         <nav aria-label="Mobile navigation">{links(true)}</nav>
       </details>

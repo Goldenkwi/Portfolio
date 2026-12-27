@@ -56,11 +56,13 @@ export function SmoothScroll() {
       observer.observe(item);
     }
     const fades = [...document.querySelectorAll<HTMLElement>("[data-fade]")];
+    // On a phone the links below the text are close, so it sinks less.
+    const drop = innerWidth > 860 ? 14 : 3.5;
     const fade = () => fades.forEach(item => {
       const box = item.parentElement!.getBoundingClientRect();
       const out = Math.max(0, Math.min(1, (-box.top / box.height - .12) / .7));
       item.style.opacity = String(1 - out * out);
-      item.style.transform = out ? `translateY(${(out * 14).toFixed(2)}vh)` : "";
+      item.style.transform = out ? `translateY(${(out * drop).toFixed(2)}vh)` : "";
     });
     fade();
     addEventListener("scroll", fade, { passive: true });

@@ -6,7 +6,7 @@ import { Poster } from "./Poster";
 /** Every letter hangs on the line by its own peg. `sag` is how low the line is where each letter hangs. */
 const hang = (word: string, sag: number[]) => [...word].map((letter, at) => <b key={at} data-low={"evaunry".includes(letter) || undefined} style={{ "--at": at, "--sag": sag[at] } as React.CSSProperties}>{letter}</b>);
 
-const lines = [["Documented endpoints", "58"], ["Kinds of login", "2"], ["Questions an hour, max", "10"], ["Account needed to track", "0"], ["Command to run it all", "1"]];
+const lines = [["Documented endpoints", "58"], ["Logins: staff, customers", "2"], ["Questions/hour, at most", "10"], ["Account needed to track", "0"], ["Command to run it all", "1"]];
 
 /** A washing day: the name hangs outside, the order moves along the line, and the receipt has the numbers. */
 export function ChevaLaundry(project: Project) {
@@ -34,7 +34,7 @@ export function ChevaLaundry(project: Project) {
     <section className="cl-paid" data-tone="white" aria-labelledby="cl-paid">
       <div data-reveal>
         <h2 id="cl-paid">It all ends up on the receipt.</h2>
-        <p>The dashboard adds up orders and expenses into daily and monthly income. Every endpoint is documented, and can be tried right in the browser.</p>
+        <p>The dashboard adds up orders and expenses into daily and monthly income. 58 endpoints are documented, and you can try them right in the browser.</p>
       </div>
       <div className="receipt" data-reveal>
         <div>

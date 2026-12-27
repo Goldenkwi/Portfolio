@@ -6,23 +6,26 @@ import { useState } from "react";
 import { Accordion } from "@/src/components/uilib/accordion/accordion";
 
 const parts = [
-  { id: "web", title: "Web apps", drawing: "The part you look at", content: <>Interfaces people can use without a manual, from the first screen to the admin panel. I work with Next.js, React and Laravel. <Link href="/projects/laporku">See LaporKu</Link></> },
-  { id: "api", title: "APIs and databases", drawing: "The part you don’t see", content: <>Accounts, permissions, payments, and data that stays correct. I work with Laravel, NestJS, Express and PostgreSQL. <Link href="/projects/cheva-laundry">See Cheva Laundry</Link></> },
-  { id: "ai", title: "AI that does a job", drawing: "The part that reads for you", content: <>Language models wired into a real product, to sort, search or remember things for you. I work with Python, FastAPI and PyTorch. <Link href="/projects/notes-rag">See Notes RAG</Link></> },
+  { id: "web", title: "Send a report", drawing: "Next.js → POST /api/reports", content: <>A resident writes “Lampu jalan mati” (street light out) and hits send. The Next.js form passes their own words to the API. They don’t have to know which department fixes the light.</> },
+  { id: "ai", title: "Ask the model", drawing: "Laravel → FastAPI → IndoBERT", content: <>I gave the AI service three seconds to suggest a category and urgency. If it takes longer, Laravel moves on. <Link href="/projects/laporku#wait">Try the timeout</Link></> },
+  { id: "api", title: "Save it either way", drawing: "MySQL → Pending review", content: <>My backend saves the report and its first history entry in MySQL, even if the model never answers. An officer checks the report and the resident can follow its progress.</> },
 ];
 
-/** What Ammar can build, as a page of an old computer's manual. The drawing belongs to the part that is open. */
+/** One illustrated page of the manual for each step in a LaporKu report. */
 export function Manual() {
   const [open, setOpen] = useState(["web"]);
-  const [shown, setShown] = useState("web");
   return <div className="manual">
-    <h2>What can I build for you?</h2>
+    <h2 id="manual-title">Behind the click</h2>
     <figure>
-      {parts.map(({ id, drawing }) => <div key={id} data-on={id === shown || undefined} aria-hidden={id !== shown}>
+      {parts.map(({ id, drawing }) => <div key={id} data-on={id === open[0] || undefined} aria-hidden={id !== open[0]}>
         <Image src={`/manual/${id}.webp`} alt="" width={1200} height={900} sizes="(max-width: 860px) 92vw, 50vw" />
         <figcaption>{drawing}</figcaption>
       </div>)}
     </figure>
-    <Accordion className="question-list" items={parts} value={open} onValueChange={next => { setOpen(next); if (next[0]) setShown(next[0]); }} collapsible />
+    <div className="manual-steps">
+      <p>What happens when someone reports a broken street light in LaporKu?</p>
+      <Accordion className="question-list" items={parts} value={open} onValueChange={setOpen} />
+      <Link href="/projects/laporku">Read the case study →</Link>
+    </div>
   </div>;
 }

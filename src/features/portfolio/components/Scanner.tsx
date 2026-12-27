@@ -7,7 +7,7 @@ import { late, waited, whenSeen } from "../opening";
 import { scanScene, type Sheets } from "../scan";
 import { glideTo } from "./SmoothScroll";
 
-export type Entry = { id: string; when: string; title: string };
+export type Entry = { id: string; when: string; from: string; title: string };
 
 /** What lies on the glass at the start. Each thing leads to its own story, so it is only there when that story is. */
 const things = [
@@ -19,7 +19,7 @@ const things = [
 ];
 
 /** One pass of the lamp over the whole screen, in milliseconds. */
-const PASS = 4200;
+const PASS = 2900;
 /** Nobody waits for the lamp to warm up for longer than this. */
 const PATIENCE = 3500;
 const smooth = (t: number) => t * t * (3 - 2 * t);
@@ -51,7 +51,7 @@ export function Scanner({ entries, children }: { entries: Entry[]; children: Rea
     if (calm) { finish(); return; }
 
     /** When the lamp set off. */
-    let began: number | undefined, wanted = false, slips = { stretch: 2, wave: 2, end: 2 };
+    let began: number | undefined, wanted = false, slips = { stretch: 2, wave: 2, end: 2, much: 1 };
     const hand = { x: 0, y: 0, tx: 0, ty: 0 }, held: { x?: number; y?: number } = {};
     const start = (by: "canvas" | "lid") => {
       if (began !== undefined || gone.signal.aborted) return;
@@ -93,14 +93,14 @@ export function Scanner({ entries, children }: { entries: Entry[]; children: Rea
       });
       // By itself, the paper gets stuck once halfway the first word, and slides a little under the second line.
       const [first, , last] = [...top.querySelectorAll<HTMLElement>("[data-ink]")], size = parseFloat(getComputedStyle(first).fontSize);
-      slips = { stretch: (base(first) - size * .3) / height, wave: (base(last) - size * .5) / height, end: (base(last) + size * .3) / height };
+      slips = { stretch: (base(first) - size * .3) / height, wave: (base(last) - size * .5) / height, end: (base(last) + size * .3) / height, much: width < 700 ? .4 : .75 };
       return { loose: loose.sheet, still: still.sheet };
     };
     const slip = (y: number) => {
-      const stuck = .075, back = .13, { stretch, wave, end } = slips;
+      const { stretch, wave, end, much } = slips, stuck = .075 * much, back = .13;
       const moved = y < stretch ? 0 : y < stretch + stuck ? y - stretch : y < stretch + stuck + back ? stuck * (1 - smooth((y - stretch - stuck) / back)) : 0;
       const part = clamp((y - wave) / (end - wave), 0, 1);
-      return { x: .016 * Math.sin(part * Math.PI * 4) * Math.sin(part * Math.PI), y: moved };
+      return { x: .016 * much * Math.sin(part * Math.PI * 4) * Math.sin(part * Math.PI), y: moved };
     };
 
     const next = ({ now, step, width, height }: Frame) => {
@@ -145,7 +145,8 @@ export function Scanner({ entries, children }: { entries: Entry[]; children: Rea
     const move = (event: PointerEvent) => {
       if (began === undefined) return;
       held.x ??= event.clientX; held.y ??= event.clientY;
-      hand.tx = clamp(event.clientX - held.x, -innerWidth * .35, innerWidth * .35); hand.ty = clamp(event.clientY - held.y, -innerHeight * .35, innerHeight * .35);
+      // Enough to bend the words, not enough to lose them.
+      hand.tx = clamp(event.clientX - held.x, -innerWidth * .1, innerWidth * .1); hand.ty = clamp(event.clientY - held.y, -innerHeight * .06, innerHeight * .06);
     };
     addEventListener("pointermove", move, { passive: true });
     machine.current = {
@@ -194,7 +195,7 @@ export function Scanner({ entries, children }: { entries: Entry[]; children: Rea
         {at >= 0 && now ? <p><time>{now.when}</time> <span>{now.title}</span></p>
           : phase === "warm" ? <p className="lamp-tip">Warming up</p>
           : phase === "run" ? <p className="lamp-tip"><span className="by-mouse">Move your mouse while it scans</span><span className="by-hand">Drag sideways while it scans</span></p>
-          : live ? <><button type="button" onClick={() => machine.current.again()}>Scan again</button><button type="button" onClick={() => machine.current.save()}>Keep this one</button></>
+          : live ? <><button type="button" onClick={() => machine.current.again()}>Scan again</button><button type="button" onClick={() => machine.current.save()}>Save as picture</button></>
           : <p className="lamp-tip">Scroll to scan the rest</p>}
       </div>
       <ol className="lamp-marks" aria-hidden="true">{entries.map(({ id }, i) => <li key={id} data-on={i === at || undefined} data-past={i < at || undefined} />)}</ol>
@@ -204,7 +205,7 @@ export function Scanner({ entries, children }: { entries: Entry[]; children: Rea
       <div>
         <h2 id="kept-index-title">Everything I kept</h2>
         <button type="button" className="kept-close" onClick={() => index.current?.close()} aria-label="Close the index">✕</button>
-        <ol>{entries.map(({ id, when, title }, i) => <li key={id}><a href={`#${id}`} aria-current={i === at ? "true" : undefined} onClick={() => visit(id)}><time>{when}</time><span>{title}</span></a></li>)}</ol>
+        <ol>{entries.map(({ id, when, from, title }, i) => <li key={id}><a href={`#${id}`} aria-current={i === at ? "true" : undefined} onClick={() => visit(id)}><time>{when}<br />{from}</time><span>{title}</span></a></li>)}</ol>
       </div>
     </dialog>
   </div>;

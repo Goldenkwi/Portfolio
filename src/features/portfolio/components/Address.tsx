@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Hands } from "./Hands";
+import { CvLink } from "./ContactLinks";
 
 /** Two hands above the ways to reach Ammar. When the email address is copied, the fingers meet. */
 export function Address({ email }: { email: string }) {
@@ -23,8 +24,11 @@ export function Address({ email }: { email: string }) {
         <p className="sr-only" role="status">{state === "copied" ? "Email address copied" : ""}</p>
         {state === "failed" && <p role="alert">Your browser won’t let me copy it. Select the address above instead.</p>}
       </div>
-      <a href="https://www.instagram.com/die4hop/">Instagram</a>
-      <a href="https://github.com/Goldenkwi">GitHub</a>
+      <div className="talk-profiles">
+        <CvLink />
+        <a href="https://github.com/Goldenkwi">GitHub</a>
+        <a href="https://www.instagram.com/die4hop/">Instagram</a>
+      </div>
     </div>
   </>;
 }

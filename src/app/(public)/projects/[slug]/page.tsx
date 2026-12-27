@@ -7,6 +7,7 @@ import { infographics } from "@/src/features/portfolio/components/infographics";
 import { allProjects } from "@/src/features/portfolio/projects";
 import { toneOf } from "@/src/features/portfolio/tones";
 import "@/src/app/infographics.css";
+import "@/src/app/infographics-more.css";
 import "@/src/app/cases.css";
 
 type Props = { params: Promise<{ slug: string }> };

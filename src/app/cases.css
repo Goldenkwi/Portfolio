@@ -1,9 +1,10 @@
 /* What comes after a project's poster. Every project is told in its own way, so there is little to share here. */
-.case :is(.wait,.doubt,.find,.memory,.skip,.team,.paper,.drafts,.making,.old) h2 { font:400 clamp(23.04px,3.17vw,46.08px)/1.02 var(--title); letter-spacing:-.005em; }
-.case :is(.wait,.doubt,.find,.memory,.skip,.team,.paper,.drafts,.making,.old) { padding:clamp(54px,10svh,110px) var(--gutter); font-size:18px; line-height:1.48; }
-:is(.wait,.doubt,.find,.memory,.skip,.team,.paper,.drafts,.making,.old) a { color:var(--blue); text-decoration:underline; text-underline-offset:3px; }
+.case :is(.wait,.doubt,.find,.memory,.skip,.team,.paper,.drafts,.making,.old,.older,.screens) h2 { font:400 clamp(23.04px,3.17vw,46.08px)/1.02 var(--title); letter-spacing:-.005em; }
+.case :is(.wait,.doubt,.find,.memory,.skip,.team,.paper,.drafts,.making,.old,.older,.screens) { padding:clamp(54px,10svh,110px) var(--gutter); font-size:18px; line-height:1.48; }
+:is(.wait,.doubt,.find,.memory,.skip,.team,.paper,.drafts,.making,.old,.older,.screens) a { color:var(--blue); text-decoration:underline; text-underline-offset:3px; }
 
 /* LaporKu: a report that arrives, and a model that may be too late */
+#wait { scroll-margin-top:calc(var(--nav-height) + 24px); }
 .wait { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.12fr); gap:7svh 6vw; }
 .wait-words p { max-width:32em; } .case .wait-answer { font:400 clamp(27.36px,4.61vw,74.88px)/0.98 var(--title); color:var(--blue); margin:.24em 0 .36em; }
 .wait-try { border:2px solid var(--ink); background:#fff; padding:clamp(18px,2vw,32px); align-self:start; }
@@ -24,6 +25,18 @@
 .wait-log { margin-top:14px; min-height:6.4em; } .wait-log span { display:block; }
 .wait-proof { grid-column:1/-1; } .wait-proof h3 { font:700 20px/1.3 var(--sans); margin-bottom:12px; }
 .wait-proof ul { display:grid; grid-template-columns:1fr 1fr; gap:0 6vw; } .wait-proof li { padding:12px 0 16px; border-top:1px solid var(--ink); } .wait-proof code { display:block; font:15px/1.5 var(--mono); color:var(--blue); margin-bottom:4px; }
+/* The app itself. The citizen's phone stands in front of the officer's screen, over the menu nobody needs to read. */
+.screens { display:grid; grid-template-columns:minmax(0,1fr) min(62vw,104svh); gap:0 5vw; overflow:clip; }
+.case .screens h2 { font-size:clamp(27.36px,4.32vw,72px); line-height:.98; } .screens-words p { margin-top:1.1em; max-width:26em; color:#dfe0f5; }
+.screens-app { position:relative; margin-bottom:5svh; } .screens .window { box-shadow:9px 11px 0 #0006; } .screens-narrow,.team-docs-phone { display:none; }
+.screens-phone { position:absolute; left:-6%; bottom:-7%; width:25%; }
+.screens .simulated { grid-column:2; margin-left:23%; color:#b9bbe0; }
+/* The same request, before and after. The tapes are as long as the wait. */
+.older { display:grid; grid-template-columns:1.25fr 1fr; gap:6svh 6vw; overflow:clip; } .case .older h2 { font-size:clamp(27.36px,4.46vw,74.88px); line-height:.98; } .older p+p { margin-top:1.1em; }
+.older dl { grid-column:1/-1; display:grid; gap:14px; margin-right:calc(-1*var(--gutter)); } .older dl div { display:grid; grid-template-columns:5.4em 1fr; align-items:center; } .older dt { font-weight:700; }
+.older dd { width:calc(var(--ms)/760*100%); padding:.16em .4em .2em; background:linear-gradient(#d92a26,#c81d1a 16%,#b71217 78%,#950d10); color:#fff6ee; font:700 clamp(34px,5.6vw,92px)/1 var(--sans); text-align:right; letter-spacing:.04em; border-radius:0 3px 3px 0; } .older dl div:first-child dd { padding-right:calc(var(--gutter) + .2em); }
+@media(prefers-reduced-motion:no-preference) { .older dd[data-reveal] { opacity:1; transform:none; clip-path:inset(0); transition:clip-path 1.2s var(--ease); } .older dd[data-reveal="wait"] { clip-path:inset(0 100% 0 0); } }
+
 .doubt { display:grid; grid-template-columns:1.25fr 1fr; gap:5svh 6vw; }
 .case .doubt h2 { font-size:clamp(27.36px,4.46vw,74.88px); line-height:.98; }
 .doubt div p+p { margin-top:1.1em; } .doubt strong { display:block; font:400 24px/1.15 var(--title); }
@@ -49,9 +62,9 @@
 .skip-to { display:flex; flex-wrap:wrap; gap:8px; margin-top:22px; }
 .skip-to button,.skip-log button { min-height:46px; padding:8px 14px; border:2px solid var(--ink); font:16px/1.2 var(--mono); transition:background .15s,color .15s; } .skip-to button:hover { background:var(--sky); } .skip-to [aria-pressed="true"] { background:var(--ink)!important; color:var(--paper); }
 .skip-log { background:#17336e; color:#fff; padding:22px 24px 24px; font:16px/1.6 var(--mono); min-height:380px; display:flex; flex-direction:column; justify-content:space-between; gap:16px; align-items:start; }
-.skip-log > p { font:inherit!important; margin:0!important; color:#b9d4f5; } .skip-log ol { flex:1; display:flex; flex-direction:column; width:100%; max-height:300px; overflow-y:auto; } .skip-log li[data-no] { color:#ffc2b8; }
+.skip-log b { font-weight:400; color:#b9d4f5; } .skip-log li:nth-child(3) { margin-top:.6em; } .skip-log ol { flex:1; display:flex; flex-direction:column; width:100%; max-height:300px; overflow-y:auto; } .skip-log li[data-no] { color:#ffc2b8; }
 .skip-log button { border-color:currentColor; }
-.team { display:grid; grid-template-columns:1.2fr 1fr; gap:26px 6vw; } .case .team h2 { font-size:clamp(27.36px,4.32vw,72px); line-height:.98; } .team p+p { margin-top:1em; }
+.team { display:grid; grid-template-columns:1.2fr 1fr; gap:26px 6vw; } .case .team h2 { font-size:clamp(27.36px,4.32vw,72px); line-height:.98; } .team p+p { margin-top:1em; } .team-docs .shot img { aspect-ratio:2.1; object-fit:cover; object-position:50% 0; } .team-docs,.team-docs-phone { grid-column:1/-1; margin-top:3svh; box-shadow:9px 11px 0 var(--ink); }
 
 /* 463 Applicants: a newspaper story about the one thing the data didn't say */
 .paper { border-top:8px double var(--ink); margin-top:clamp(40px,7svh,80px); } .case .paper h2 { font-size:clamp(28.8px,5.76vw,95.04px); line-height:.94; max-width:12em; }
@@ -68,13 +81,16 @@
 .case .old h2 { font-size:clamp(27.36px,4.32vw,72px); line-height:.98; }
 
 @media(max-width:860px) {
-  .case :is(.wait,.doubt,.find,.memory,.skip,.team,.old) { grid-template-columns:minmax(0,1fr); font-size:17px; } .case .memory h2 { grid-row:auto; }
+  .case :is(.wait,.doubt,.find,.memory,.skip,.team,.old,.older) { grid-template-columns:minmax(0,1fr); font-size:17px; } .case .memory h2 { grid-row:auto; }
   .wait-proof ul,.doubt ul { grid-template-columns:1fr; }
   .wait-try legend { float:none; } .wait-try dl div { grid-template-columns:1fr; gap:0; } .wait-try dl { min-height:260px; }
   .wait-bar i { border-left:0; border-right:2px solid; padding:33px 8px 0 0; translate:calc(-100% + 1px); }
   .drafts ul { display:block; } .drafts li+li { margin-top:28px; }
   .making ol { grid-template-columns:1fr 1fr; gap:28px 14px; }
-  .skip-log { min-height:300px; } .find-notes { min-height:320px; }
+  .screens { grid-template-columns:minmax(0,1fr); } .screens .simulated { grid-column:1; margin-left:0; } .screens-app { margin:34px 0 46px; height:142vw; }
+  .screens-wide,.team-docs { display:none; } .screens-narrow,.team-docs-phone { display:block; } .screens-narrow { width:56vw; margin-left:auto; } .screens-phone { left:0; bottom:0; width:48vw; }
+  .skip-log { min-height:250px; } .skip-log ol { max-height:210px; } .skip,.skip > div:first-child { display:contents; } .case .skip { display:flex; flex-direction:column; gap:0; } .skip-log { order:1; margin-top:16px; } .skip > div:first-child > p:last-child { order:2; } .skip .simulated { order:3; margin-top:14px; }
+  .find > .find-ask { display:contents; } .case .find { gap:0; } .find-questions { margin:16px 0 18px; } .find-notes { min-height:0; order:1; } .find-notes li { padding:10px 0; } .find-notes li:first-child > p:first-of-type { font-size:21px; } .find-notes li > p:first-of-type { font-size:17px; } .find-why { margin-top:2px; } .find :is(.find-ask > label,.find-ask > input,.find-state,.find-small) { order:2; } .find-ask > label[for] { margin-top:20px; } .find-state { min-height:3em; }
 }
 
 .skip .simulated { grid-column:2; margin-top:-22px; } .wait-try .simulated { margin-top:14px; }

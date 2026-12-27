@@ -104,7 +104,8 @@ export function Applicants(project: Project) {
 
     const go = (next: number, jump: boolean) => {
       at = next;
-      now = plan(at, width, height, 64);
+      const words = place.querySelectorAll<HTMLElement>(".ap-words")[at - 1];
+      now = plan(at, width, height, 64, words ? words.offsetTop + words.offsetHeight : 0);
       const time = performance.now();
       if (!jump && !tall) {
         // They come in from both sides.
@@ -183,7 +184,7 @@ export function Applicants(project: Project) {
         <canvas ref={canvas} aria-hidden="true" />
         <div className="ap-scene" data-on={scene === 0 || undefined}><Poster {...project} title="Applicants" ask={<>Who <br />applied?</>}><div className="ap-two" aria-hidden="true">{["dark", "light"].map(tone => <Image key={tone} src={`/info/pawn-${tone}.webp`} alt="" width={420} height={700} sizes="40vw" />)}</div></Poster></div>
         {scenes.map(({ title, text }, at) => title && <div className="ap-scene ap-words" key={title} data-on={scene === at || undefined}><h2>{title}</h2><p>{text}</p></div>)}
-        <div className="ap-labels" key={scene} aria-hidden="true">{labels.map(({ name, value, x, y, look }) => <p key={name} data-look={look} style={{ left: x, top: y }}><b>{value}</b> {name}</p>)}{scene === 2 && <p className="ap-key"><i />women <i />men</p>}</div>
+        <div className="ap-labels" key={scene} aria-hidden="true">{labels.map(({ name, value, x, y, look }) => <p key={name} data-look={look} style={{ left: x, top: y }}><b>{value}</b> {name}</p>)}{scene === 2 && <p className="ap-key"><span><i />women</span> <span><i />men</span></p>}</div>
         <nav className="ap-steps" aria-label="Questions">{scenes.map(({ name }, at) => <button type="button" key={name} aria-current={scene === at || undefined} onClick={() => visit(at)}>{name}</button>)}</nav>
       </div>
     </div>

@@ -130,7 +130,7 @@ export function PhotoFigure({ name, label, look = 0, first = false }: { name: Fi
           const t = now / 1000, sheet = box.querySelector("canvas")!.getBoundingClientRect(), place = base.getBoundingClientRect();
           if (!held) drag *= Math.exp(-step * 1.6);
           const ease = 1 - Math.exp(-step * 5);
-          yaw += (pointer.x * .2 + drag - yaw) * ease; pitch += (pointer.y * .07 - pitch) * ease;
+          yaw += (pointer.x * (held ? .03 : .2) + drag - yaw) * ease; pitch += (pointer.y * .07 - pitch) * ease;
           // First scan once most of it is on screen.
           if (calm) fresh = false;
           else if ((!seen && place.top < innerHeight * .55 && place.bottom > innerHeight * .4) || rescan) { seen = true; rescan = false; scan = fresh ? -.12 : -.25; }
@@ -167,7 +167,7 @@ export function PhotoFigure({ name, label, look = 0, first = false }: { name: Fi
       const place = base.getBoundingClientRect();
       pointer.x = Math.max(-1, Math.min(1, (event.clientX - place.left - place.width / 2) / (innerWidth * .5)));
       pointer.y = Math.max(-1, Math.min(1, (event.clientY - place.top - place.height * .25) / (innerHeight * .6)));
-      if (held) drag = Math.max(-.42, Math.min(.42, held.from + (event.clientX - held.x) * .0022));
+      if (held) drag = Math.max(-.17, Math.min(.17, held.from + (event.clientX - held.x) * .0012));
       running.wake();
     };
     const down = (event: PointerEvent) => { held = { x: event.clientX, from: drag }; };

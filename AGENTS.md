@@ -1,3 +1,7 @@
+## Project notes for AI
+
+If the folder `catatan-ai/` exists, read `catatan-ai/README.md` before you change anything, then the note for your task. It holds the owner's taste, the site map, how to test and deploy, the history and what is still open. When your work is done, update those notes. Git ignores the folder on purpose, because this repository is public.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

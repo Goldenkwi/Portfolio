@@ -4,7 +4,7 @@ import { PhotoFigure } from "../PhotoFigure";
 const drafts = [
   ["first", 562, "An early me, made of simple shapes. It had my jacket, not my face."],
   ["second", 506, "A pile of discs on cream paper. Nice, but you had to guess what they were."],
-  ["third", 600, "Every disc in a case, in a long row. Pretty, but the words got lost."],
+  ["third-2", 600, "Every disc in a case, in a long row. Pretty, but the words got lost."],
 ] as const;
 
 const steps = [
@@ -18,7 +18,7 @@ export function MarCodingCase() {
   return <>
     <section className="drafts" data-tone="white" aria-labelledby="drafts">
       <h2 id="drafts">The first versions looked like a toy.</h2>
-      <p>These were real, working pages. I threw all of them away.</p>
+      <p>These were real, working pages. I threw all three away.</p>
       <ul>{drafts.map(([name, height, text]) => <li key={name}><Image src={`/info/draft-${name}.webp`} alt="" width={900} height={height} sizes="(max-width: 860px) 92vw, 46vw" /><p>{text}</p></li>)}</ul>
     </section>
     <section className="making" data-tone="ink" aria-labelledby="making">

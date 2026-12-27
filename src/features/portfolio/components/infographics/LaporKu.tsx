@@ -29,7 +29,7 @@ export function LaporKu(project: Project) {
 
     <section className="lk-flow" aria-labelledby="lk-flow">
       <h2 id="lk-flow" data-reveal>One broken light, start to finish.</h2>
-      <p className="lk-source" data-reveal>the example from LaporKu’s own docs</p>
+      <p className="lk-source" data-reveal>an example from the backend’s own docs</p>
       <ol>
         <li className="lk-report">
           <blockquote className="page" lang="id">Lampu jalan mati dan kabel menjuntai di dekat sekolah.<Doodle /></blockquote>
@@ -57,7 +57,7 @@ export function LaporKu(project: Project) {
           <ol className="lk-history" aria-label="Status history">{history.map(([status, meaning]) => <li key={status}><span lang="id">{status}</span> <small>{meaning}</small></li>)}</ol>
         </li>
       </ol>
-      <dl className="lk-plates"><div><dt>automated tests</dt><dd>98</dd></div><div><dt>roles, each with its own permissions</dt><dd>4</dd></div></dl>
+      <dl className="lk-plates"><div><dt>automated tests</dt><dd>130</dd></div><div><dt>roles, each with its own permissions</dt><dd>4</dd></div></dl>
     </section>
   </div>;
 }
